@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaF A1 – Kapitel 2: Menschen und Dinge</title>
+  <style>
+    :root {
+      --paper-bg: #ede9dd;
+      --brand-blue: #0087c1;
+      --brand-blue-dark: #006b99;
+      --surface: rgba(255, 253, 249, 0.96);
+      --text: #222222;
+      --muted: #57534e;
+      --border: #d8d1c1;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --ok-border: #86efac;
+      --err: #b91c1c;
+      --err-bg: #fef2f2;
+      --err-border: #fca5a5;
+      --shadow: 0 10px 28px -6px rgba(45, 38, 26, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--paper-bg);
+      background-image: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(230,225,215,0.3) 100%);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 20px 80px 80px 80px;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Wasserzeichen (NUR in der Mitte, im Vordergrund) */
+    .watermark-mid {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 1000px;
+      height: 600px;
+      background-image: url('abs-logo.jpeg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Vertikale Schrift und Linien */
+    .margin-rail-left, .margin-rail-right {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: stretch;
+      z-index: 15;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .margin-rail-text {
+      writing-mode: vertical-rl;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #000000;
+      white-space: nowrap;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .margin-rail-line {
+      width: 3px;
+      background-color: var(--brand-blue);
+      border-radius: 999px;
+    }
+
+    /* Links: Erst Schrift, dann Linie */
+    .margin-rail-left { left: 25px; }
+    .margin-rail-left .margin-rail-text {
+      transform: rotate(180deg);
+      margin-right: 8px;
+    }
+
+    /* Rechts: Erst Linie, dann Schrift */
+    .margin-rail-right { right: 25px; }
+    .margin-rail-right .margin-rail-text {
+      margin-left: 8px;
+    }
+
+    .book-shell {
+      max-width: 800px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .paper-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 2.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Header */
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .logo-area { display: flex; align-items: center; gap: 1rem; }
+    .logo-area img { height: 60px; width: auto; object-fit: contain; }
+    
+    .title-area h1 { font-size: 1.3rem; margin: 0; color: #1e293b; }
+    .title-area .badge { display: inline-block; font-size: 0.75rem; font-weight: bold; background: rgba(0,135,193,0.1); color: var(--brand-blue-dark); padding: 2px 10px; border-radius: 99px; margin-bottom: 6px; border: 1px solid rgba(0,135,193,0.25); }
+    
+    .header-right { display: flex; align-items: center; gap: 15px; }
+    
+    .qr-container { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .qr-container img { width: 55px; height: 55px; border: 1px solid var(--border); border-radius: 8px; padding: 3px; background: white; object-fit: contain; }
+
+    .score-area { text-align: right; background: #f9f8f4; padding: 10px 20px; border-radius: 12px; border: 1px solid var(--border); }
+    .score-area .label { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); font-weight: bold; }
+    .score-area .val { font-size: 1.3rem; font-weight: 800; color: #1e293b; }
+    .score-area .val span.ok { color: var(--ok); }
+    .reset-btn { margin-top: 6px; background: white; border: 1px solid var(--border); padding: 4px 12px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; width: 100%; font-weight: bold; color: var(--muted); transition: 0.2s; }
+    .reset-btn:hover { background: #f0f0f0; }
+
+    /* Rubriken Filter */
+    .categories { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.5rem; }
+    .cat-btn { padding: 8px 16px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: #f4f1e8; color: #1e293b; transition: 0.2s; }
+    .cat-btn:hover { background: #e6e0d1; }
+    .cat-btn.active { background: var(--brand-blue); color: white; border-color: var(--brand-blue); }
+
+    /* Frage */
+    .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .q-num { font-size: 0.9rem; font-weight: bold; background: #1e293b; color: white; padding: 6px 12px; border-radius: 8px; }
+    .q-cat { font-size: 0.9rem; font-weight: bold; background: rgba(0,135,193,0.1); color: var(--brand-blue-dark); padding: 6px 12px; border-radius: 8px; }
+    
+    .q-text { font-size: 1.4rem; font-weight: 700; color: #1e293b; margin: 0 0 2rem 0; line-height: 1.4; }
+
+    /* Audio Box */
+    .audio-box { background: #f9f8f4; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 2rem; }
+    .audio-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .audio-btn { padding: 8px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: white; color: #1e293b; transition: 0.2s; }
+    .audio-btn:hover { background: #f4f1e8; }
+    .audio-btn.primary { background: var(--brand-blue); color: white; border-color: var(--brand-blue); }
+    .audio-btn.primary:hover { background: var(--brand-blue-dark); }
+    .transcript { margin-top: 12px; padding: 16px; background: white; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; white-space: pre-wrap; color: #333; display: none; }
+
+    /* Optionen */
+    .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 2rem; }
+    .opt-btn { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 12px; border: 1px solid var(--border); background: white; text-align: left; cursor: pointer; font-size: 1.05rem; color: #1e293b; transition: all 0.2s; }
+    .opt-btn:hover:not(:disabled) { border-color: var(--brand-blue); background: rgba(0,135,193,0.05); transform: translateX(4px); }
+    .opt-btn:disabled { cursor: default; }
+    .opt-letter { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #f4f1e8; border: 1px solid var(--border); font-size: 1rem; font-weight: bold; flex-shrink: 0; }
+    
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); font-weight: bold; }
+    .opt-btn.correct .opt-letter { background: var(--ok); color: white; border-color: var(--ok); }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-border); color: var(--err); }
+    .opt-btn.wrong .opt-letter { background: var(--err); color: white; border-color: var(--err); }
+    .opt-btn.disabled { opacity: 0.5; background: #f4f1e8; }
+
+    /* Feedback */
+    .feedback { padding: 20px; border-radius: 12px; font-size: 1rem; margin-bottom: 2rem; }
+    .feedback.ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok); }
+    .feedback.err { background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err); }
+    .feedback .head { font-weight: bold; margin-bottom: 6px; font-size: 1.1rem; }
+    .feedback .desc { color: #333; }
+
+    /* Weiter Button */
+    .next-btn-container { display: flex; justify-content: flex-end; }
+    .btn-next { padding: 14px 40px; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; background: var(--brand-blue); color: white; border: none; transition: background 0.2s; display: none; }
+    .btn-next:hover { background: var(--brand-blue-dark); }
+
+    /* Footer (Adresse unten) */
+    .fixed-bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(237, 233, 221, 0.95);
+      backdrop-filter: blur(4px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      z-index: 25;
+    }
+
+    /* Ergebnisse */
+    .result-screen { text-align: center; padding: 4rem 1rem; display: none; }
+    .result-screen h2 { font-size: 2.5rem; color: var(--brand-blue-dark); margin-bottom: 1rem; }
+    .result-screen p { font-size: 1.3rem; margin-bottom: 2rem; }
+    .result-screen .btn-next { display: inline-block; }
+
+    @media (max-width: 900px) {
+      body { padding: 10px 20px 80px 20px; }
+      .margin-rail-left, .margin-rail-right { display: none; }
+      .paper-card { padding: 1.5rem; }
+      .q-text { font-size: 1.2rem; }
+      .opt-btn { padding: 12px; font-size: 0.95rem; }
+      .logo-area img { height: 40px; }
+      .header-right { width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Wasserzeichen (Nur Mitte, Vordergrund) -->
+  <div class="watermark-mid"></div>
+
+  <!-- Linke Seite: Erst Schrift, dann Linie -->
+  <div class="margin-rail-left" aria-hidden="true">
+    <span class="margin-rail-text">© ABS-Sprachzentrum | Nr. 48 Angle Rue Maamora et Avenue Al Istiqlal, App. 3 | 14000 Kénitra</span>
+    <span class="margin-rail-line"></span>
+  </div>
+
+  <!-- Rechte Seite: Erst Linie, dann Schrift -->
+  <div class="margin-rail-right" aria-hidden="true">
+    <span class="margin-rail-line"></span>
+    <span class="margin-rail-text">© ABS-Sprachzentrum | Nr. 48 Angle Rue Maamora et Avenue Al Istiqlal, App. 3 | 14000 Kénitra</span>
+  </div>
+
+  <div class="book-shell">
+    <!-- Header -->
+    <header class="paper-card" id="main-header">
+      <div class="header-top">
+        <div class="logo-area">
+          <img src="abs-logo.jpeg" alt="ABS Logo">
+          <div class="title-area">
+            <div class="badge">DaF kompakt neu A1 • Kapitel 2</div>
+            <h1>Menschen und Dinge</h1>
+          </div>
+        </div>
+        
+        <div class="header-right">
+          <!-- QR Code oben links vom Punkte Feld -->
+          <div class="qr-container">
+            <a href="https://instagram.com/abs.sprachzentrum" target="_blank">
+              <img src="qr-code.png" alt="QR Code Instagram">
+            </a>
+          </div>
+          
+          <div class="score-area">
+            <div class="label">Punkte / Max.</div>
+            <div class="val"><span id="score-val" class="ok">0</span> / <span id="max-score-val">60</span></div>
+            <button id="reset-btn" class="reset-btn">Neu starten</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Rubriken Filter -->
+      <div id="category-tabs" class="categories"></div>
+    </header>
+
+    <!-- Fragen Container -->
+    <main id="quiz-container" class="paper-card">
+      <div id="question-view">
+        <div class="question-header">
+          <span class="q-num" id="q-num">Frage 1 / 60</span>
+          <span class="q-cat" id="q-cat">Kategorie</span>
+        </div>
+        
+        <h2 class="q-text" id="q-text">Frage Text...</h2>
+        
+        <div id="audio-container"></div>
+        
+        <div class="options" id="options-container"></div>
+        
+        <div id="feedback-container"></div>
+        
+        <div class="next-btn-container">
+          <button id="next-btn" class="btn-next">Weiter</button>
+        </div>
+      </div>
+
+      <!-- Ergebnis Ansicht -->
+      <div id="result-view" class="result-screen">
+        <h2>Quiz beendet!</h2>
+        <p>Du hast <strong id="final-score">0</strong> von <span id="final-max">60</span> Punkten erreicht.</p>
+        <button class="btn-next" onclick="location.reload()">Nochmal versuchen</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Footer (Adresse unten) -->
+  <div class="fixed-bottom-bar">
+    © ABS-Sprachzentrum | Nr. 48 Angle Rue Maamora et Avenue Al Istiqlal, App. 3 | 14000 Kénitra
+  </div>
+
+  <script>
+    const CATEGORIES = ["Alle Rubriken", "Hörverstehen", "Leseverstehen", "Grammatik", "Wortschatz"];
+
+    const QUESTIONS = [
+      // --- HÖRVERSTEHEN (12 Fragen) ---
+      { id: 1, category: "Hörverstehen", prompt: "Hören Sie das Gespräch von Jan und Felix. Was ist das für ein Gegenstand, den Felix nicht kennt?", audioText: "Felix: Was ist das denn? Ist das eine Musikkassette? Jan: Nein, Felix, das ist keine Musikkassette. Das ist eine Videokassette.", transcript: "Felix: Was ist das denn? Ist das eine Musikkassette?\nJan: Nein, Felix, das ist keine Musikkassette. Das ist eine Videokassette. Die ist für Filme.", options: ["Eine Musikkassette", "Eine Videokassette", "Eine Diskette", "Ein Plattenspieler"], correctIndex: 1, explanation: "Jan korrigiert Felix: „Nein, Felix, das ist keine Musikkassette. Das ist eine Videokassette.“" },
+      { id: 2, category: "Hörverstehen", prompt: "Was sagt Jan über den Plattenspieler?", audioText: "Jan: Ja, genau! Das ist ein Plattenspieler. Und der Plattenspieler funktioniert noch.", transcript: "Felix: Ist das ein Plattenspieler?\nJan: Ja, genau! Das ist ein Plattenspieler. Und der Plattenspieler funktioniert noch.", options: ["Er ist kaputt.", "Er funktioniert noch.", "Er ist sehr modern.", "Er gehört Felix."], correctIndex: 1, explanation: "Jan sagt: „Und der Plattenspieler funktioniert noch.“" },
+      { id: 3, category: "Hörverstehen", prompt: "Wie viel Speicherplatz hatten die Disketten früher?", audioText: "Jan: Die hatte man früher als Speicher beim Computer. Unglaublich, die Disketten haben nur 1,4 Megabytes.", transcript: "Felix: Was sind Disketten?\nJan: Die hatte man früher als Speicher beim Computer. Unglaublich, die Disketten haben nur 1,4 Megabytes.", options: ["64 Gigabytes", "1,4 Megabytes", "100 Megabytes", "46.600 Gigabytes"], correctIndex: 1, explanation: "Jan sagt: „Unglaublich, die Disketten haben nur 1,4 Megabytes.“" },
+      { id: 4, category: "Hörverstehen", prompt: "Wer ist Bastian im Gespräch über das Familienalbum?", audioText: "Jan: Der Junge, das ist mein Bruder Bastian. Und das Mädchen ist meine Schwester Karolin, deine Mutter.", transcript: "Felix: Und die Kinder? Bist du der Junge hier?\nJan: Nein, das bin ich nicht. Der Junge, das ist mein Bruder Bastian. Und das Mädchen ist meine Schwester Karolin, deine Mutter.", options: ["Der Vater von Jan", "Der Sohn von Jan", "Der Bruder von Jan", "Der Hund von Jan"], correctIndex: 2, explanation: "Jan erklärt: „Der Junge, das ist mein Bruder Bastian.“" },
+      { id: 5, category: "Hörverstehen", prompt: "In welchem Verhältnis stehen Oma Gisela und Bernhard zueinander?", audioText: "Jan: Oma Gisela hat einen neuen Freund - das ist Bernhard. Sie und Bernhard sind nicht verheiratet.", transcript: "Jan: Gisela ist meine Großmutter... Aber Bernhard ist nicht mein Großvater. Mein Großvater heißt Klaus. Oma Gisela und Opa Klaus sind geschieden. Oma Gisela hat einen neuen Freund - das ist Bernhard. Sie und Bernhard sind nicht verheiratet.", options: ["Sie sind verheiratet.", "Sie sind geschieden.", "Bernhard ist ihr neuer Freund, sie sind nicht verheiratet.", "Bernhard ist ihr Bruder."], correctIndex: 2, explanation: "Jan sagt: „Oma Gisela hat einen neuen Freund - das ist Bernhard. Sie und Bernhard sind nicht verheiratet.“" },
+      { id: 6, category: "Hörverstehen", prompt: "Wo lebt Opa Klaus mit seiner neuen Frau?", audioText: "Jan: Opa Klaus hat auch eine andere Frau. Sie sind verheiratet und wohnen in Österreich.", transcript: "Jan: Opa Klaus hat auch eine andere Frau. Sie sind verheiratet und wohnen in Österreich.", options: ["In Deutschland", "In der Schweiz", "In Spanien", "In Österreich"], correctIndex: 3, explanation: "Jan sagt: „Sie sind verheiratet und wohnen in Österreich.“" },
+      { id: 7, category: "Hörverstehen", prompt: "Wer ist Big Ben?", audioText: "Felix: Der Hund ist süß! Jan: Das ist Big Ben, ein Labrador. Er lebt noch, er ist schon sehr alt.", transcript: "Felix: Der Hund ist süß!\nJan: Das ist Big Ben, ein Labrador. Er lebt noch, er ist schon sehr alt. Ein Hundeopa ...", options: ["Ein berühmter Turm in London", "Der Hund von Hanna und Fabian", "Der Hund von Felix", "Ein Kater"], correctIndex: 1, explanation: "Jan sagt: „Das ist Big Ben, ein Labrador.“ Er gehört zu den Kindern von Onkel Thomas." },
+      { id: 8, category: "Hörverstehen", prompt: "Was macht Felix mit Jan, als sie über die alten Sachen sprechen?", audioText: "Jan: Ich schreibe einen Artikel für die Studentenzeitung. Das Thema ist 'Dinge kommen und gehen'. Hier habe ich viele alte Sachen von früher ...", transcript: "Felix: Jan, was machst du da?\nJan: Ich schreibe einen Artikel für die Studentenzeitung. Das Thema ist 'Dinge kommen und gehen'. Hier habe ich viele alte Sachen von früher ...", options: ["Er räumt die Wohnung auf.", "Er schreibt einen Artikel für die Studentenzeitung.", "Er sucht seinen USB-Stick.", "Er macht ein Picknick."], correctIndex: 1, explanation: "Jan sagt: „Ich schreibe einen Artikel für die Studentenzeitung.“" },
+      { id: 9, category: "Hörverstehen", prompt: "Wie alt ist Jan laut Felix' Aussage?", audioText: "Felix: Mein Onkel Jan ist sehr alt ... schon 21 ... alter Onkel!!!", transcript: "Felix: Mein Onkel Jan ist sehr alt ... schon 21 ... alter Onkel!!!\nJan: Pass auf, Kleiner ...", options: ["12 Jahre", "18 Jahre", "21 Jahre", "35 Jahre"], correctIndex: 2, explanation: "Felix neckt Jan: „Mein Onkel Jan ist sehr alt ... schon 21 ...“" },
+      { id: 10, category: "Hörverstehen", prompt: "Was ist das Thema von Jans Artikel?", audioText: "Jan: Das Thema ist 'Dinge kommen und gehen'.", transcript: "Jan: Ich schreibe einen Artikel für die Studentenzeitung. Das Thema ist 'Dinge kommen und gehen'.", options: ["'Dinge kommen und gehen'", "'Meine Familie und ich'", "'Die besten Restaurants'", "'Reisen durch Europa'"], correctIndex: 0, explanation: "Jan nennt das Thema: „Dinge kommen und gehen“." },
+      { id: 11, category: "Hörverstehen", prompt: "Was für ein Foto zeigt Jan als erstes?", audioText: "Felix: Das Foto hier ist aber sehr alt ... Jan: Hm, das ist sehr alt. Ich glaube, das ist schon 80 Jahre alt. Das Baby ist Oma Gisela. Sie ist 1932 geboren.", transcript: "Felix: Das Foto hier ist aber sehr alt ...\nJan: Hm, das ist sehr alt. Ich glaube, das ist schon 80 Jahre alt. Das Baby ist Oma Gisela. Sie ist 1932 geboren.", options: ["Ein Foto von Jan als Baby", "Ein Foto von Oma Gisela als Baby", "Ein Foto von Big Ben", "Ein Foto von Bernhard"], correctIndex: 1, explanation: "Jan erklärt: „Das Baby ist Oma Gisela. Sie ist 1932 geboren.“" },
+      { id: 12, category: "Hörverstehen", prompt: "Wie heißen die Ururgroßeltern von Felix?", audioText: "Jan: Richtig. Aber, wie heißen sie? Warte mal ... Ich hab's. Erwin und Mathilde.", transcript: "Felix: Und der Mann und die Frau sind meine Ururgroßeltern?\nJan: Richtig. Aber, wie heißen sie? Warte mal ... Ich hab's. Erwin und Mathilde.", options: ["Gisela und Klaus", "Bernhard und Sabine", "Erwin und Mathilde", "Jürgen und Sabine"], correctIndex: 2, explanation: "Jan sagt: „Ich hab's. Erwin und Mathilde.“" },
+
+      // --- LESEVERSTEHEN (12 Fragen) ---
+      { id: 13, category: "Leseverstehen", prompt: "Lesen Sie den Text „Dinge kommen und gehen“. Was benutzt Jan heute für Musik?", options: ["Einen Plattenspieler", "Einen Kassettenrekorder", "Einen iPod oder mp3-Player", "Eine Schreibmaschine"], correctIndex: 2, explanation: "Im Text steht: „Musik hören wir mit iPods oder mp3-Playern.“" },
+      { id: 14, category: "Leseverstehen", prompt: "Wie telefoniert Jan laut Text heute?", options: ["Mit einem Telefon mit Wählscheibe", "Mit einem Smartphone", "Mit einem Festnetztelefon", "Er telefoniert gar nicht."], correctIndex: 1, explanation: "Im Text steht: „Telefonieren? Wir benutzen Smartphones. Oder wir skypen.“" },
+      { id: 15, category: "Leseverstehen", prompt: "Was hat Jan *nicht* in seinem Auto?", options: ["Ein Radio", "Ein Navi", "Ein Lenkrad", "Einen iPod"], correctIndex: 1, explanation: "Jan schreibt: „Aber ich habe kein Navi im Auto ...“" },
+      { id: 16, category: "Leseverstehen", prompt: "Was ist eine „Patchworkfamilie“?", options: ["Eine Familie, die in einem Patchwork-Haus wohnt.", "Eine Familie, in der neue Partner und Kinder zusammenleben.", "Eine Familie, die immer verheiratet ist.", "Eine Familie, die nur aus einem Kind besteht."], correctIndex: 1, explanation: "Im Text steht: „Neue Partner und Kinder wohnen dann zusammen. Das ist eine Patchworkfamilie.“" },
+      { id: 17, category: "Leseverstehen", prompt: "Wer lebt laut den drei Aussagen in einer Patchworkfamilie?", options: ["Benjamin", "Jonas", "Anna", "Niemand"], correctIndex: 2, explanation: "Anna sagt: „Mamas Freund heißt Marius. Mama, Marius und ich leben zusammen.“ Das trifft die Definition einer Patchworkfamilie." },
+      { id: 18, category: "Leseverstehen", prompt: "Warum lebt Jonas *nicht* in einer Patchworkfamilie?", options: ["Weil seine Eltern nicht geschieden sind.", "Weil der Freund seiner Mutter in Mainz wohnt und nicht bei ihnen.", "Weil er bei seinem Vater in Berlin lebt.", "Weil seine Mutter keinen neuen Partner hat."], correctIndex: 1, explanation: "Jonas sagt: „Ich lebe mit Mama in Frankfurt. Sie hat einen Freund, aber er wohnt in Mainz.“ Sie leben also nicht zusammen." },
+      { id: 19, category: "Leseverstehen", prompt: "Was schreibt Benjamin über seine Familie?", options: ["Er lebt mit seinem Vater und dessen neuer Frau zusammen.", "Seine Mutter ist nicht verheiratet und erzieht ihn und seinen Bruder allein.", "Er hat viele Geschwister.", "Seine Eltern leben in einer Patchworkfamilie."], correctIndex: 1, explanation: "Benjamin sagt: „Meine Mutter ist nicht verheiratet und sie erzieht meinen Bruder und mich allein.“" },
+      { id: 20, category: "Leseverstehen", prompt: "Lesen Sie: „Viele Frauen und Männer sind ledig, haben keinen Partner und erziehen ihre Kinder allein.“ Was bedeutet „ledig“?", options: ["geschieden", "verheiratet", "unverheiratet / Single", "alt"], correctIndex: 2, explanation: "„Ledig“ bedeutet, dass man nicht verheiratet ist (Single)." },
+      { id: 21, category: "Leseverstehen", prompt: "Was ist laut Text die „normale“ Kleinfamilie?", options: ["Vater, Mutter und Kind", "Oma, Opa und Enkel", "Mutter und Kind", "Vater und Sohn"], correctIndex: 0, explanation: "Im Text steht: „Vater, Mutter und Kind – das ist die 'normale' Kleinfamilie.“" },
+      { id: 22, category: "Leseverstehen", prompt: "Wie viele Familien in Deutschland sind laut Text eine Patchworkfamilie?", options: ["Jede zweite", "Eine von 10", "Eine von 100", "Alle"], correctIndex: 1, explanation: "Im Text steht: „Eine von 10 Familien in Deutschland ist eine Patchworkfamilie.“" },
+      { id: 23, category: "Leseverstehen", prompt: "Was ist eine „Onleihe-Bibliothek“?", options: ["Eine Bibliothek für alte Bücher.", "Eine Bibliothek, in der man E-Books ausleihen kann.", "Eine Bibliothek, die nur nachts geöffnet ist.", "Eine Bibliothek für Kinder."], correctIndex: 1, explanation: "Der Text verbindet E-Reader mit Onleihe-Bibliotheken im Kontext moderner Medien (E-Books)." },
+      { id: 24, category: "Leseverstehen", prompt: "Was benutzt Jan an der Uni?", options: ["Eine Schreibmaschine", "Einen Computer", "Einen Kassettenrekorder", "Einen Plattenspieler"], correctIndex: 1, explanation: "Jan sagt: „Ich brauche den Computer an der Uni ...“" },
+
+      // --- GRAMMATIK (18 Fragen) ---
+      { id: 25, category: "Grammatik", prompt: "Nominativ, unbestimmter Artikel: „Das ist ___ Telefon.“", options: ["der", "ein", "eine", "einen"], correctIndex: 1, explanation: "„Telefon“ ist neutral (das Telefon). Im Nominativ unbestimmt: „ein Telefon“." },
+      { id: 26, category: "Grammatik", prompt: "Akkusativ, unbestimmter Artikel: „Ich brauche ___ Computer.“", options: ["ein", "einen", "eine", "der"], correctIndex: 1, explanation: "„Computer“ ist maskulin (der Computer). Im Akkusativ maskulin: „einen Computer“." },
+      { id: 27, category: "Grammatik", prompt: "Akkusativ, Negativartikel: „Ich habe ___ Navi.“", options: ["keinen", "kein", "keine", "nicht"], correctIndex: 1, explanation: "„Navi“ ist neutral (das Navi). Im Akkusativ neutral: „kein Navi“." },
+      { id: 28, category: "Grammatik", prompt: "Akkusativ, Negativartikel: „Ich brauche ___ E-Reader.“", options: ["kein", "keine", "keinen", "nicht"], correctIndex: 2, explanation: "„E-Reader“ ist maskulin (der E-Reader). Im Akkusativ maskulin: „keinen E-Reader“." },
+      { id: 29, category: "Grammatik", prompt: "Präteritum von „haben“: „Ich ___ als Kind ein Handy.“", options: ["habe", "hatte", "hattest", "hat"], correctIndex: 1, explanation: "Das Präteritum von „haben“ in der 1. Person Singular ist „hatte“." },
+      { id: 30, category: "Grammatik", prompt: "Präteritum von „haben“: „Wir ___ früher einen Plattenspieler.“", options: ["haben", "hatten", "hattet", "hatte"], correctIndex: 1, explanation: "Das Präteritum von „haben“ in der 1. Person Plural ist „hatten“." },
+      { id: 31, category: "Grammatik", prompt: "Possessivartikel: „Das ist ___ Bruder.“ (ich)", options: ["mein", "meine", "dein", "sein"], correctIndex: 0, explanation: "„Bruder“ ist maskulin. Possessiv für „ich“ ist „mein“." },
+      { id: 32, category: "Grammatik", prompt: "Possessivartikel: „Das ist Mia. ___ Vater heißt Klaus.“ (sie)", options: ["sein", "ihr", "ihre", "dein"], correctIndex: 1, explanation: "Mia ist weiblich. Possessiv für „sie“ (Femininum) ist „ihr“ (ihr Vater)." },
+      { id: 33, category: "Grammatik", prompt: "Possessivartikel: „Das sind ___ Eltern.“ (wir)", options: ["unser", "unsere", "euer", "eure"], correctIndex: 1, explanation: "„Eltern“ ist Plural. Possessiv für „wir“ ist „unsere“." },
+      { id: 34, category: "Grammatik", prompt: "Possessivartikel: „Hanna und Fabian haben einen Hund. ___ Hund ist ein Labrador.“", options: ["Sein", "Ihr", "Ihre", "Unser"], correctIndex: 1, explanation: "Hanna und Fabian sind „sie“ (Plural). Possessiv für „sie“ (Plural) ist „ihr“ (ihr Hund)." },
+      { id: 35, category: "Grammatik", prompt: "Possessivartikel: „Habt ___ Kinder auch schon Smartphones?“ (ihr)", options: ["euer", "eure", "ihr", "ihre"], correctIndex: 1, explanation: "„Kinder“ ist Plural. Possessiv für „ihr“ ist „eure“." },
+      { id: 36, category: "Grammatik", prompt: "Konnektor: „Ich habe einen Bruder ___ eine Schwester.“", options: ["oder", "aber", "und", "sondern"], correctIndex: 2, explanation: "„und“ verbindet zwei gleichrangige Dinge (Hinzufügung)." },
+      { id: 37, category: "Grammatik", prompt: "Konnektor: „Möchtest du Tee ___ Kaffee?“", options: ["und", "aber", "oder", "denn"], correctIndex: 2, explanation: "„oder“ drückt eine Alternative aus." },
+      { id: 38, category: "Grammatik", prompt: "Konnektor: „Ich habe ein Handy, ___ kein Tablet.“", options: ["und", "oder", "aber", "sondern"], correctIndex: 2, explanation: "„aber“ drückt einen Gegensatz aus." },
+      { id: 39, category: "Grammatik", prompt: "Konnektor: „Man bekommt Kinder, ___ man heiratet nicht immer.“", options: ["und", "oder", "aber", "denn"], correctIndex: 2, explanation: "Der Satz aus dem Buch lautet: „Man bekommt Kinder, aber man heiratet nicht immer.“" },
+      { id: 40, category: "Grammatik", prompt: "Nominativ, bestimmter Artikel: „___ Kamera ist sehr alt.“", options: ["Der", "Das", "Die", "Den"], correctIndex: 2, explanation: "„Kamera“ ist feminin (die Kamera). Nominativ bestimmt: „Die Kamera“." },
+      { id: 41, category: "Grammatik", prompt: "Akkusativ, bestimmter Artikel: „Ich brauche ___ Computer für die Arbeit.“", options: ["der", "den", "dem", "das"], correctIndex: 1, explanation: "„Computer“ ist maskulin. Im Akkusativ maskulin wird „der“ zu „den“." },
+      { id: 42, category: "Grammatik", prompt: "Akkusativ, bestimmter Artikel: „Ich benutze ___ Smartphone.“", options: ["der", "die", "das", "den"], correctIndex: 2, explanation: "„Smartphone“ ist neutral (das Smartphone). Akkusativ neutral bleibt „das“." },
+
+      // --- WORTSCHATZ (18 Fragen) ---
+      { id: 43, category: "Wortschatz", prompt: "Welcher Gegenstand ist ein Gerät, mit dem man früher Filme geschaut hat?", options: ["Der mp3-Player", "Die Videokassette", "Das Navi", "Der E-Reader"], correctIndex: 1, explanation: "Auf einer Videokassette waren früher Filme gespeichert." },
+      { id: 44, category: "Wortschatz", prompt: "Was ist ein „Plattenspieler“?", options: ["Ein Gerät zum Telefonieren", "Ein Gerät zum Abspielen von Schallplatten", "Ein Gerät zum Fotografieren", "Ein Gerät zum Schreiben"], correctIndex: 1, explanation: "Der Plattenspieler spielt Musik von Schallplatten ab." },
+      { id: 45, category: "Wortschatz", prompt: "Was ist ein „Telefon mit Wählscheibe“?", options: ["Ein modernes Smartphone", "Ein sehr altes Telefon mit einer drehbaren Scheibe", "Ein Faxgerät", "Ein Radio"], correctIndex: 1, explanation: "Früher hatte man Telefone mit einer Wählscheibe zum Wählen der Nummer." },
+      { id: 46, category: "Wortschatz", prompt: "Was ist die weibliche Form von „Sohn“?", options: ["Mutter", "Tochter", "Schwester", "Oma"], correctIndex: 1, explanation: "Der Sohn (männlich) und die Tochter (weiblich) sind Kinder." },
+      { id: 47, category: "Wortschatz", prompt: "Was ist der Bruder von deinem Vater für dich?", options: ["Der Opa", "Der Onkel", "Der Cousin", "Der Neffe"], correctIndex: 1, explanation: "Der Bruder des Vaters oder der Mutter ist der Onkel." },
+      { id: 48, category: "Wortschatz", prompt: "Wie nennt man die Eltern von den Großeltern?", options: ["Urgroßeltern", "Ururgroßeltern", "Schwiegereltern", "Stiefeltern"], correctIndex: 0, explanation: "Die Eltern der Großeltern sind die Urgroßeltern." },
+      { id: 49, category: "Wortschatz", prompt: "Was bedeutet „geschieden“?", options: ["Man ist verheiratet.", "Man war verheiratet, aber die Ehe ist beendet.", "Man hat noch nie geheiratet.", "Man hat viele Kinder."], correctIndex: 1, explanation: "Wenn eine Ehe aufgelöst wird, sind die Partner geschieden." },
+      { id: 50, category: "Wortschatz", prompt: "Was ist eine „Schreibmaschine“?", options: ["Ein Gerät zum Telefonieren", "Ein Gerät zum Tippen von Texten auf Papier", "Ein Gerät zum Musikhören", "Ein Gerät zum Fotografieren"], correctIndex: 1, explanation: "Mit einer Schreibmaschine wurden früher Texte auf Papier getippt." },
+      { id: 51, category: "Wortschatz", prompt: "Was ist ein „Akkusativobjekt“?", options: ["Die Handlung des Satzes", "Die Person, die etwas tut", "Die Sache oder Person, mit der etwas geschieht", "Das Verb"], correctIndex: 2, explanation: "Das Akkusativobjekt ist das direkte Objekt, z.B. „Ich brauche den Computer“." },
+      { id: 52, category: "Wortschatz", prompt: "Was bedeutet das Wort „ledig“?", options: ["Verheiratet", "Geschieden", "Unverheiratet / Single", "Verwitwet"], correctIndex: 2, explanation: "„Ledig“ bedeutet, dass man nicht verheiratet ist." },
+      { id: 53, category: "Wortschatz", prompt: "Was ist ein „E-Reader“?", options: ["Ein Gerät zum Lesen von digitalen Büchern", "Ein Gerät zum Kochen", "Ein Gerät zum Telefonieren", "Ein Gerät zum Fotografieren"], correctIndex: 0, explanation: "Ein E-Reader ist ein elektronisches Lesegerät für E-Books." },
+      { id: 54, category: "Wortschatz", prompt: "Was ist ein „Navi“?", options: ["Ein Gerät zum Navigieren im Auto", "Ein Gerät zum Musikhören", "Ein Gerät zum Kaffeekochen", "Ein Gerät zum Lesen"], correctIndex: 0, explanation: "Ein Navi (Navigationsgerät) hilft, den Weg zu finden." },
+      { id: 55, category: "Wortschatz", prompt: "Wie heißt das männliche Familienmitglied, das der Sohn von deinen Eltern ist?", options: ["Der Vater", "Der Bruder", "Der Onkel", "Der Cousin"], correctIndex: 1, explanation: "Der Sohn deiner Eltern ist dein Bruder." },
+      { id: 56, category: "Wortschatz", prompt: "Was ist eine „Digitalkamera“?", options: ["Eine Kamera für Filme", "Eine Kamera, die Fotos digital speichert", "Ein Telefon", "Ein Drucker"], correctIndex: 1, explanation: "Eine Digitalkamera speichert Fotos digital auf einer Speicherkarte." },
+      { id: 57, category: "Wortschatz", prompt: "Was bedeutet „verheiratet“?", options: ["Man lebt allein.", "Man hat eine Ehe geschlossen.", "Man ist geschieden.", "Man hat Kinder."], correctIndex: 1, explanation: "Wer verheiratet ist, hat standesamtlich oder kirchlich geheiratet." },
+      { id: 58, category: "Wortschatz", prompt: "Was ist ein „mp3-Player“?", options: ["Ein Gerät zum Abspielen von digitaler Musik", "Ein Gerät zum Fotografieren", "Ein Gerät zum Telefonieren", "Ein Gerät zum Drucken"], correctIndex: 0, explanation: "Ein mp3-Player spielt Musikdateien im mp3-Format ab." },
+      { id: 59, category: "Wortschatz", prompt: "Was ist eine „Musikkassette“?", options: ["Ein Speichermedium für Filme", "Ein Speichermedium für Musik", "Ein Speichermedium für Fotos", "Ein Speichermedium für Texte"], correctIndex: 1, explanation: "Auf einer Musikkassette wurde früher Musik aufgenommen und abgespielt." },
+      { id: 60, category: "Wortschatz", prompt: "Was ist ein „Kassettenrekorder“?", options: ["Ein Abspielgerät für Kassetten", "Ein Abspielgerät für Schallplatten", "Ein Abspielgerät für CDs", "Ein Abspielgerät für Disketten"], correctIndex: 0, explanation: "Ein Kassettenrekorder ist ein Gerät zum Abspielen und Aufnehmen von Musikkassetten." }
+    ];
+
+    let activeCategory = "Alle Rubriken";
+    let filteredQuestions = [...QUESTIONS];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    const categoryTabsEl = document.getElementById("category-tabs");
+    const qNumEl = document.getElementById("q-num");
+    const qCatEl = document.getElementById("q-cat");
+    const qTextEl = document.getElementById("q-text");
+    const optionsContainer = document.getElementById("options-container");
+    const feedbackContainer = document.getElementById("feedback-container");
+    const nextBtn = document.getElementById("next-btn");
+    const audioContainer = document.getElementById("audio-container");
+    const scoreValEl = document.getElementById("score-val");
+    const maxScoreValEl = document.getElementById("max-score-val");
+    const questionView = document.getElementById("question-view");
+    const resultView = document.getElementById("result-view");
+    const finalScoreEl = document.getElementById("final-score");
+    const finalMaxEl = document.getElementById("final-max");
+
+    function renderCategories() {
+      categoryTabsEl.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const count = cat === "Alle Rubriken" ? QUESTIONS.length : QUESTIONS.filter(q => q.category === cat).length;
+        const btn = document.createElement("button");
+        btn.className = "cat-btn " + (activeCategory === cat ? "active" : "");
+        btn.textContent = `${cat} (${count})`;
+        btn.onclick = () => {
+          activeCategory = cat;
+          filterQuestions();
+          renderCategories();
+        };
+        categoryTabsEl.appendChild(btn);
+      });
+    }
+
+    function filterQuestions() {
+      if (activeCategory === "Alle Rubriken") {
+        filteredQuestions = [...QUESTIONS];
+      } else {
+        filteredQuestions = QUESTIONS.filter(q => q.category === activeCategory);
+      }
+      currentIndex = 0;
+      score = 0;
+      scoreValEl.textContent = "0";
+      maxScoreValEl.textContent = filteredQuestions.length;
+      renderQuestion();
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function playAudio(text) {
+      if (!("speechSynthesis" in window)) return;
+      stopSpeech();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "de-DE";
+      utterance.rate = 0.9;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function renderQuestion() {
+      if (currentIndex >= filteredQuestions.length) {
+        showResult();
+        return;
+      }
+
+      answered = false;
+      const q = filteredQuestions[currentIndex];
+
+      qNumEl.textContent = `Frage ${currentIndex + 1} / ${filteredQuestions.length}`;
+      qCatEl.textContent = q.category;
+      qTextEl.textContent = q.prompt;
+
+      audioContainer.innerHTML = "";
+      if (q.audioText && q.transcript) {
+        const audioBox = document.createElement("div");
+        audioBox.className = "audio-box";
+        
+        const ctrl = document.createElement("div");
+        ctrl.className = "audio-controls";
+        
+        const listenBtn = document.createElement("button");
+        listenBtn.className = "audio-btn primary";
+        listenBtn.textContent = "Hören";
+        listenBtn.onclick = () => playAudio(q.audioText);
+        
+        const transBtn = document.createElement("button");
+        transBtn.className = "audio-btn";
+        transBtn.textContent = "Transkript anzeigen";
+        
+        const transDiv = document.createElement("div");
+        transDiv.className = "transcript";
+        transDiv.textContent = q.transcript;
+        
+        transBtn.onclick = () => {
+          if (transDiv.style.display === "none" || transDiv.style.display === "") {
+            transDiv.style.display = "block";
+            transBtn.textContent = "Transkript ausblenden";
+          } else {
+            transDiv.style.display = "none";
+            transBtn.textContent = "Transkript anzeigen";
+          }
+        };
+
+        ctrl.appendChild(listenBtn);
+        ctrl.appendChild(transBtn);
+        audioBox.appendChild(ctrl);
+        audioBox.appendChild(transDiv);
+        audioContainer.appendChild(audioBox);
+      }
+
+      optionsContainer.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+        btn.onclick = () => checkAnswer(i);
+        optionsContainer.appendChild(btn);
+      });
+
+      feedbackContainer.innerHTML = "";
+      nextBtn.style.display = "none";
+      questionView.style.display = "block";
+      resultView.style.display = "none";
+    }
+
+    function checkAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+      
+      const q = filteredQuestions[currentIndex];
+      const allBtns = optionsContainer.querySelectorAll(".opt-btn");
+      const letters = ["A", "B", "C", "D"];
+      
+      allBtns.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.correctIndex) {
+          btn.classList.add("correct");
+        } else if (i === selectedIndex && selectedIndex !== q.correctIndex) {
+          btn.classList.add("wrong");
+        } else {
+          btn.classList.add("disabled");
+        }
+      });
+
+      const isCorrect = selectedIndex === q.correctIndex;
+      if (isCorrect) {
+        score++;
+        scoreValEl.textContent = score;
+      }
+
+      const fb = document.createElement("div");
+      fb.className = "feedback " + (isCorrect ? "ok" : "err");
+      fb.innerHTML = `
+        <div class="head">${isCorrect ? "Richtig gelöst! (+1 Punkt)" : `Nicht ganz – richtig ist ${letters[q.correctIndex]}: „${q.options[q.correctIndex]}“.`}</div>
+        <div class="desc">${q.explanation}</div>
+      `;
+      feedbackContainer.appendChild(fb);
+
+      nextBtn.style.display = "inline-block";
+    }
+
+    function nextQuestion() {
+      stopSpeech();
+      currentIndex++;
+      if (currentIndex < filteredQuestions.length) {
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      questionView.style.display = "none";
+      resultView.style.display = "block";
+      finalScoreEl.textContent = score;
+      finalMaxEl.textContent = filteredQuestions.length;
+    }
+
+    function restartQuiz() {
+      stopSpeech();
+      currentIndex = 0;
+      score = 0;
+      scoreValEl.textContent = "0";
+      maxScoreValEl.textContent = filteredQuestions.length;
+      questionView.style.display = "block";
+      resultView.style.display = "none";
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    nextBtn.onclick = nextQuestion;
+    document.getElementById("reset-btn").onclick = restartQuiz;
+
+    // Initial starten
+    renderCategories();
+    renderQuestion();
+  </script>
+</body>
+</html>
