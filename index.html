@@ -50,7 +50,7 @@
       background-size: contain;
       background-repeat: no-repeat;
       background-position: center;
-      opacity: 0.05;
+      opacity: 0.03;
       pointer-events: none;
       z-index: 50;
     }
@@ -210,8 +210,10 @@
     .result-screen .btn-next { display: inline-block; }
 
     @media (max-width: 900px) {
-      body { padding: 10px 20px 80px 20px; }
-      .margin-rail-left, .margin-rail-right { display: none; }
+      body { padding: 10px 35px 80px 35px; }
+      .margin-rail-left { left: 5px; }
+      .margin-rail-right { right: 5px; }
+      .margin-rail-text { font-size: 0.55rem; }
       .paper-card { padding: 1.5rem; }
       .q-text { font-size: 1.2rem; }
       .opt-btn { padding: 12px; font-size: 0.95rem; }
